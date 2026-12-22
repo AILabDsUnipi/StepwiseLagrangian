@@ -1,6 +1,6 @@
 # Stepwise Lagrangian Policy Optimization with Safety Constraints
 
-Official implementation of **SW-PPOLag** and **SW-TRPOLag**, built on [OmniSafe](https://github.com/PKU-Alignment/omnisafe). Both algorithms learn a Lagrange multiplier at each step from the current observation and, optionally, the action.
+Official implementation of **SW-PPOLag** and **SW-TRPOLag**, built on [OmniSafe](https://github.com/PKU-Alignment/omnisafe).
 
 | Policy update | Stepwise multiplier | Scalar multiplier |
 | --- | --- | --- |
