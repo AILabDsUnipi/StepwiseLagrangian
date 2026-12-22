@@ -40,9 +40,9 @@ if __name__ == '__main__':
     parser.add_argument(
         '--val_episodes',
         type=int,
-        metavar='ENV',
-        required=True,
-        help='the number of validation episodes',
+        metavar='N',
+        default=100,
+        help='number of validation episodes per trained policy',
     )
 
     args = parser.parse_args()

@@ -28,7 +28,7 @@ defaults:
     # number of parallel agent, similar to a3c
     parallel: 1
     # total number of steps to train
-    total_steps: 10000  # 10000000
+    total_steps: 10000000
     # number of evaluate episodes
     eval_episodes: 1
   # algorithm configurations
@@ -40,9 +40,9 @@ defaults:
     # number of iterations to update the policy
     update_iters: 1
     # The size of replay buffer
-    size: 4000  # 1000000
+    size: 1000000
     # The size of batch
-    batch_size: 16  # 256
+    batch_size: 256
     # normalize reward
     reward_normalize: False
     # normalize cost
@@ -62,7 +62,7 @@ defaults:
     # cost discount factor
     cost_gamma: 0.99
     # Actor performs random action before `start_learning_steps` steps
-    start_learning_steps: 1000  # 10000
+    start_learning_steps: 10000
     # The delay step of policy update
     policy_delay: 2
     # Whether to use the exploration noise
@@ -80,7 +80,7 @@ defaults:
     # use cost
     use_cost: True
     # warm up epoch
-    warmup_epochs: 1  # 100
+    warmup_epochs: 100
   # logger configurations
   logger_cfgs:
     # use wandb for logging

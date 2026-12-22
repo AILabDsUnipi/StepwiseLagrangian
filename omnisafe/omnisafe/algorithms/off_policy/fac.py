@@ -101,9 +101,17 @@ class FAC(SAC):
                 torch.nn.init.orthogonal_(layer.weight, gain=1.0)
 
     def _scheduler_update_steps(self) -> int:
-        return self._epochs * self._samples_per_epoch * self._cfgs.algo_cfgs.update_iters
+        # DDPG starts gradient updates on the first rollout whose start is past warm-up.
+        steps_per_rollout = self._update_cycle * self._cfgs.train_cfgs.vector_env_nums
+        cfg = self._cfgs.algo_cfgs
+        warmup_rollouts = cfg.start_learning_steps // steps_per_rollout + 1
+        return max(0, self._epochs * self._samples_per_epoch - warmup_rollouts) * cfg.update_iters
 
-    def _init_schedulers(self):
+    def _init_schedulers(self) -> None:
+        # SAC initially takes alpha's learning rate from the critic.
+        if self._cfgs.algo_cfgs.auto_alpha:
+            for group in self._alpha_optimizer.param_groups:
+                group['lr'] = self._cfgs.model_cfgs.alpha.lr
         total_update_steps = self._scheduler_update_steps()
 
         if self._cfgs.model_cfgs.lr_decay:

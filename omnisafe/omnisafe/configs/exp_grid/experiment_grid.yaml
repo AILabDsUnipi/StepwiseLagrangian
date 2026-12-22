@@ -1,11 +1,11 @@
-# config.yaml
-exp_name: safe_rl_exp
+# Run the five paper seeds for one algorithm and environment.
+exp_name: stepwise_pointgoal
 env_id: [SafetyPointGoal1-v0]
 algo: [SW-PPOLag]
-seed_list: [0, 1]
+seed_list: [0, 1, 2, 3, 4]
 num_pool: 1
-val_episodes: 2
+val_episodes: 100
 
-# Anything you’d normally pass with eg.add('<key>', <list>) goes here.
-hyperparams:
-  lagrange_cfgs:lambda_lr: [0.003, 0.0003]
+# Keep the environment-specific settings from the algorithm YAML.
+# Add sweeps here only when tuning, e.g. {"lagrange_cfgs:lambda_lr": [0.00003, 0.0003]}.
+hyperparams: {}

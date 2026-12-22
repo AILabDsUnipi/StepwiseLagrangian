@@ -28,13 +28,13 @@ defaults:
     # number of parallel agent, similar to a3c
     parallel: 1
     # total number of steps to train
-    total_steps: 14000  # 10000000
+    total_steps: 10000000
   # algorithm configurations
   algo_cfgs:
     # number of steps to update the policy
-    steps_per_epoch: 2000  # 20000
+    steps_per_epoch: 20000
     # number of iterations to update the policy
-    update_iters: 2  # 10
+    update_iters: 10
     # batch size for each iteration
     batch_size: 128
     # target kl divergence
@@ -66,7 +66,7 @@ defaults:
     # standardize reward advantage
     standardized_rew_adv: True
     # standardize cost advantage
-    standardized_cost_adv: False
+    standardized_cost_adv: True
     # penalty coefficient
     penalty_coef: 0.0
     # use cost
@@ -90,7 +90,7 @@ defaults:
     # save logger path
     log_dir: "./runs"
     # Moving average window for episode metrics
-    window_lens: 2  # 100
+    window_lens: 100
   # model configurations
   model_cfgs:
     # weight initialization mode

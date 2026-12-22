@@ -49,20 +49,6 @@ class RCRL(FAC):
             for group in optimizer.param_groups:
                 group.update(betas=betas, eps=cfg.adam_eps)
 
-    def _scheduler_update_steps(self) -> int:
-        # DDPG starts gradient updates on the first rollout whose start is past warm-up.
-        steps_per_rollout = self._update_cycle * self._cfgs.train_cfgs.vector_env_nums
-        cfg = self._cfgs.algo_cfgs
-        warmup_rollouts = cfg.start_learning_steps // steps_per_rollout + 1
-        return max(0, super()._scheduler_update_steps() - warmup_rollouts * cfg.update_iters)
-
-    def _init_schedulers(self) -> None:
-        # SAC initially takes alpha's learning rate from the critic.
-        if self._cfgs.algo_cfgs.auto_alpha:
-            for group in self._alpha_optimizer.param_groups:
-                group['lr'] = self._cfgs.model_cfgs.alpha.lr
-        super()._init_schedulers()
-
     def _cost_target(
         self,
         cost: torch.Tensor,

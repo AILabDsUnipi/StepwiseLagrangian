@@ -13,6 +13,7 @@
 # limitations under the License.
 # ==============================================================================
 
+# PointGoal1 uses these defaults. The other paper environments override the four tuned settings below.
 defaults:
   # seed for random number generator
   seed: 0
@@ -28,13 +29,13 @@ defaults:
     # number of parallel agent, similar to a3c
     parallel: 1
     # total number of steps to train
-    total_steps: 14000  # 10000000
+    total_steps: 10000000
   # algorithm configurations
   algo_cfgs:
     # number of steps to update the policy
-    steps_per_epoch: 2000  # 20000
+    steps_per_epoch: 20000
     # number of iterations to update the policy
-    update_iters: 2  # 10
+    update_iters: 10
     # batch size for each iteration
     batch_size: 128
     # target kl divergence
@@ -58,17 +59,17 @@ defaults:
     # reward discount factor
     gamma: 0.99
     # cost discount factor
-    cost_gamma: 0.99
+    cost_gamma: 0.998
     # lambda for gae
     lam: 0.95
     # lambda for cost gae
-    lam_c: 0.95
+    lam_c: 0.99
     # advantage estimation method, options: gae, gae-rtg, vtrace, plain
     adv_estimation_method: gae
     # standardize reward advantage
     standardized_rew_adv: True
     # standardize cost advantage
-    standardized_cost_adv: False
+    standardized_cost_adv: True
     # Center the target by the same rollout mean as the cost advantage.
     standardized_cost_adv_target: False
     # penalty coefficient
@@ -94,7 +95,7 @@ defaults:
     # save logger path
     log_dir: "./runs"
     # Moving average window for episode metrics
-    window_lens: 2  # 100
+    window_lens: 100
   # model configurations
   model_cfgs:
     # weight initialization mode
@@ -130,13 +131,13 @@ defaults:
   lagrange_cfgs:
     # Use the action alongside the observation when predicting the multiplier.
     w_actions: True
-    # The default uses the mean episode cost. RDC targets use the cost spent before each action.
+    # "default" uses mean episode cost. RDC targets use the cost spent before each action.
     # - "default"
     # - "cost_advantage_with_advantage_based_target_w_inf_horizon_rdc_expected"
     # - "cost_advantage_with_advantage_based_target_w_inf_horizon_rdc_pessimistic"
     # - "cost_advantage_with_advantage_based_target_w_inf_horizon_rdc_optimistic"
-    nn_loss: "cost_advantage_with_advantage_based_target_w_inf_horizon_rdc_expected"
-    # The default uses the stepwise multiplier without a weighted-room term.
+    nn_loss: "default"
+    # "default" uses the stepwise multiplier without a weighted-room term.
     # Normalized variants center the cost advantage adjusted for remaining room.
     # Corrected variants also scale the combined advantage by 1 / (1 - cost_gamma).
     # - "default"
@@ -148,34 +149,58 @@ defaults:
     # - "cost_advantage_with_advantage_based_target_w_inf_horizon_rdc_optimistic"
     # - "cost_advantage_with_advantage_based_target_w_inf_horizon_rdc_optimistic_normalized"
     # - "cost_advantage_with_advantage_based_target_w_inf_horizon_rdc_optimistic_corrected_normalized"
-    surrogate_loss: "cost_advantage_with_advantage_based_target_w_inf_horizon_rdc_expected_corrected_normalized"
+    surrogate_loss: "cost_advantage_with_advantage_based_target_w_inf_horizon_rdc_pessimistic_corrected_normalized"
     cost_limit: 25.0
     lambda_batch_size: 64
-    lambda_lr: 0.035
-    lambda_update_iters: 2
+    lambda_lr: 0.0003
+    lambda_update_iters: 40
     lambda_optimizer: "Adam"
   env_cfgs:
     # Total number of steps per episode
     max_episode_steps: 1000
 
 SafetyRacecarCircle2-v0:
+  algo_cfgs:
+    cost_gamma: 0.99
+    lam_c: 0.95
+  lagrange_cfgs:
+    lambda_lr: 0.000003
+    surrogate_loss: "cost_advantage_with_advantage_based_target_w_inf_horizon_rdc_expected_corrected_normalized"
   env_cfgs:
     # Total number of steps per episode
     max_episode_steps: 500
 
 SafetyHalfCheetahVelocity-v1:
+  algo_cfgs:
+    cost_gamma: 0.95
+    lam_c: 0.998
+  lagrange_cfgs:
+    lambda_lr: 0.000005
+    surrogate_loss: "cost_advantage_with_advantage_based_target_w_inf_horizon_rdc_optimistic_corrected_normalized"
   env_cfgs:
     # Total number of steps per episode
     max_episode_steps: 1000
     ctrl_cost_weight: 0.1
 
 SafetyHumanoidVelocity-v1:
+  algo_cfgs:
+    cost_gamma: 0.9
+    lam_c: 0.998
+  lagrange_cfgs:
+    lambda_lr: 0.0000003
+    surrogate_loss: "cost_advantage_with_advantage_based_target_w_inf_horizon_rdc_expected_corrected_normalized"
   env_cfgs:
     # Total number of steps per episode
     max_episode_steps: 1000
     ctrl_cost_weight: 0.1
 
 SafetyAntVelocity-v1:
+  algo_cfgs:
+    cost_gamma: 0.95
+    lam_c: 0.998
+  lagrange_cfgs:
+    lambda_lr: 0.0003
+    surrogate_loss: "cost_advantage_with_advantage_based_target_w_inf_horizon_rdc_pessimistic_corrected_normalized"
   env_cfgs:
     # Total number of steps per episode
     max_episode_steps: 1000

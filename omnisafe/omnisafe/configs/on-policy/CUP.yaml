@@ -28,13 +28,13 @@ defaults:
     # number of parallel agent, similar to a3c
     parallel: 1
     # total number of steps to train
-    total_steps: 10000  # 10000000
+    total_steps: 10000000
   # algorithm configurations
   algo_cfgs:
     # number of steps to update the policy
-    steps_per_epoch: 2000  # 20000
+    steps_per_epoch: 20000
     # number of iterations to update the policy
-    update_iters: 2  # 40
+    update_iters: 40
     # batch size for each iteration
     batch_size: 64
     # target kl divergence
