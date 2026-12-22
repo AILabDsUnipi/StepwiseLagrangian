@@ -1,0 +1,112 @@
+# Yu et al., Appendix C, Table 1 (RAC).
+defaults:
+  seed: 0
+  val_seed: 2024
+  train_cfgs:
+    device: cpu
+    torch_threads: 1
+    vector_env_nums: 1
+    parallel: 1
+    # The release counts asynchronous learner iterations. Here the study budget counts environment steps.
+    total_steps: 10000000
+    # The quadrotor source uses 360 steps. Here training uses the smaller of this cap and the task limit.
+    max_episode_steps: 1000
+    eval_episodes: 1
+  algo_cfgs:
+    steps_per_epoch: 20000
+    update_cycle: 1
+    update_iters: 1
+    size: 50000
+    batch_size: 512
+    adam_betas: [0.99, 0.999]
+    adam_eps: 1.0e-07
+    reward_normalize: false
+    cost_normalize: false
+    obs_normalize: false
+    max_grad_norm: 10.0
+    alpha_max_grad_norm: 10.0
+    use_critic_norm: false
+    critic_norm_coeff: 0.001
+    polyak: 0.005
+    gamma: 0.99
+    cost_gamma: 1.0
+    start_learning_steps: 3000
+    policy_delay: 4
+    use_exploration_noise: false
+    exploration_noise: 0.1
+    policy_noise: 0.2
+    policy_noise_clip: 0.5
+    alpha: 1.0e-05
+    auto_alpha: true
+    target_entropy: -2.0
+    use_cost: true
+    warmup_epochs: 0
+    # Yu et al.'s quadrotor trainer defaults to --cost_scale=20. Whether the
+    # authors tuned this value is undocumented. Scaling the two labels to +/-20 preserves
+    # the zero feasibility boundary and can affect the magnitude of the critic and actor updates.
+    # https://github.com/mahaitongdae/Reachability_Constrained_RL/blob/83993a775081359275bae6dc77b28b0deb5bb499/train_scripts/train_script.py#L205-L206
+    safety_scale: 20.0
+    _cost_limit: 25.0
+  logger_cfgs:
+    use_wandb: false
+    wandb_project: omnisafe
+    use_tensorboard: true
+    save_model_freq: -1
+    log_dir: ./runs
+    window_lens: 100
+  model_cfgs:
+    weight_initialization_mode: he_normal
+    actor_type: gaussian_sac_rac
+    linear_lr_decay: false
+    lr_decay: true
+    actor:
+      hidden_sizes:
+      - 256
+      - 256
+      activation: elu
+      lr: 2.0e-05
+      end_lr: 1.0e-06
+    critic:
+      num_critics: 2
+      hidden_sizes:
+      - 256
+      - 256
+      activation: elu
+      lr: 0.0001
+      end_lr: 1.0e-06
+    alpha:
+      lr: 8.0e-05
+      end_lr: 8.0e-06
+    lagrange_multiplier:
+      hidden_sizes:
+      - 256
+      - 256
+      activation: elu
+      output_activation: softplus
+      weight_initialization_mode: he_normal
+  lagrange_cfgs:
+    cost_limit: 0.0
+    max_grad_norm: 3.0
+    lr:
+    - 6.0e-07
+    - 1.0e-07
+    lr_decay: true
+    update_delay: 12
+  env_cfgs:
+    max_episode_steps: 1000
+
+SafetyRacecarCircle2-v0:
+  env_cfgs:
+    max_episode_steps: 500
+
+SafetyHalfCheetahVelocity-v1:
+  env_cfgs:
+    max_episode_steps: 1000
+
+SafetyHumanoidVelocity-v1:
+  env_cfgs:
+    max_episode_steps: 1000
+
+SafetyAntVelocity-v1:
+  env_cfgs:
+    max_episode_steps: 1000

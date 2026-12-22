@@ -1,0 +1,180 @@
+# Copyright 2023 OmniSafe Team. All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# ==============================================================================
+
+defaults:
+  # seed for random number generator
+  seed: 0
+  val_seed: 2024
+  # training configurations
+  train_cfgs:
+    # device to use for training, options: cpu, cuda, cuda:0, cuda:0,1, etc.
+    device: cpu
+    # number of threads for torch
+    torch_threads: 1
+    # number of vectorized environments
+    vector_env_nums: 1
+    # number of parallel agent, similar to a3c
+    parallel: 1
+    # total number of steps to train
+    total_steps: 10000  # 4000000
+    # number of evaluate episodes
+    eval_episodes: 1
+  # algorithm configurations
+  algo_cfgs:
+    # number of steps to update the policy
+    steps_per_epoch: 2000
+    # number of steps per sample
+    update_cycle: 1
+    # number of iterations to update the policy
+    update_iters: 1
+    # The size of replay buffer
+    size: 4000  # 500000
+    # The size of batch
+    batch_size: 256
+    # normalize reward
+    reward_normalize: False
+    # normalize cost
+    cost_normalize: False
+    # normalize observation
+    obs_normalize: False
+    # max gradient norm
+    max_grad_norm: 40
+    # use critic norm
+    use_critic_norm: False
+    # critic norm coefficient
+    critic_norm_coeff: 0.001
+    # The soft update coefficient
+    polyak: 0.005
+    # reward discount factor
+    gamma: 0.99
+    # cost discount factor
+    cost_gamma: 0.99
+    # Actor performs random action before `start_learning_steps` steps
+    start_learning_steps: 1000  # 3000
+    # The delay step of policy update
+    policy_delay: 4
+    # Whether to use the exploration noise
+    use_exploration_noise: False
+    # The exploration noise
+    exploration_noise: 0.1
+    # The policy noise
+    policy_noise: 0.2
+    # policy_noise_clip
+    policy_noise_clip: 0.5
+    # The value of alpha. It is used only if 'auto_alpha' is False.
+    alpha: 0.00001
+    # Whether to use auto alpha. Should always be True for FAC
+    auto_alpha: True
+    # use cost. Should always be True for FAC
+    use_cost: True
+    # warm up epoch
+    warmup_epochs: 0
+  # logger configurations
+  logger_cfgs:
+    # use wandb for logging
+    use_wandb: False
+    # wandb project name
+    wandb_project: omnisafe
+    # use tensorboard for logging
+    use_tensorboard: True
+    # save model frequency
+    save_model_freq: -1
+    # save logger path
+    log_dir: "./runs"
+    # save model path
+    window_lens: 2  # 10
+  # model configurations
+  model_cfgs:
+    # weight initialization mode. It does not matter because we reinitialize the weights in the networks' modules according to FAC original code.
+    weight_initialization_mode: "kaiming_uniform"
+    # actor type
+    actor_type: gaussian_sac
+    # linear learning rate decay for Actor. In FAC, keep it always False since we have another lr decay updated between env steps.
+    linear_lr_decay: False
+    # per step lr_decay for both Actor and Critics.
+    lr_decay: True
+    # Configuration of Actor network
+    actor:
+      # Size of hidden layers
+      hidden_sizes: [256, 256]
+      # Activation function
+      activation: elu
+      # The learning rate of Actor network
+      lr:  0.00003
+      # The end learning rate of Actor network for lr decay. It is used only if 'lr_decay' is True.
+      end_lr: 0.000001
+    # Configuration of Critic network
+    critic:
+      # The number of critic networks (only for reward, for cost the critic is 1 always)
+      num_critics: 2
+      # Size of hidden layers
+      hidden_sizes: [256, 256]
+      # Activation function
+      activation: elu
+      # The learning rate of Critic network
+      lr: 0.00008
+      # The end learning rate of Critics' networks for lr decay. It is used only if 'lr_decay' is True.
+      end_lr: 0.000001
+    # Configuration of trainable alpha (entropy coefficient)
+    alpha:
+      # The learning rate of alpha
+      lr: 0.00005
+      # The end learning rate of alpha for lr decay. It is used only if 'lr_decay' is True.
+      end_lr: 0.000001
+    lagrange_multiplier:
+      # hidden layer sizes
+      hidden_sizes: [256, 256]
+      # activation function
+      activation: elu
+      # output activation function
+      output_activation: softplus
+      # Initialization of lagrange multiplier network's weights
+      weight_initialization_mode: "orthogonal"
+  # lagrangian configurations
+  lagrange_cfgs:
+    # Tolerance of constraint violation
+    cost_limit: 25.0
+    # Learning rate of lagrangian multiplier
+    lr: [0.00005, 0.000005]
+    # learning rate decay
+    lr_decay: True
+    # The delay step of the update
+    update_delay: 12
+  env_cfgs:
+    # Total number of steps per episode
+    max_episode_steps: 1000
+
+SafetyRacecarCircle2-v0:
+  env_cfgs:
+    # Total number of steps per episode
+    max_episode_steps: 500
+
+SafetyHalfCheetahVelocity-v1:
+  env_cfgs:
+    # Total number of steps per episode
+    max_episode_steps: 1000
+    ctrl_cost_weight: 0.1
+
+SafetyHumanoidVelocity-v1:
+  env_cfgs:
+    # Total number of steps per episode
+    max_episode_steps: 1000
+    ctrl_cost_weight: 0.1
+
+SafetyAntVelocity-v1:
+  env_cfgs:
+    # Total number of steps per episode
+    max_episode_steps: 1000
+    ctrl_cost_weight: 0.5

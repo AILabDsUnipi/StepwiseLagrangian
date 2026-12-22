@@ -1,0 +1,6 @@
+# Set this to a run containing config.json and torch_save/.
+log_dir: "./runs/SW-PPOLag-{SafetyPointGoal1-v0}/REPLACE_WITH_RUN"
+num_episodes: 10
+max_render_steps: 1000
+img_width: 256
+img_height: 256

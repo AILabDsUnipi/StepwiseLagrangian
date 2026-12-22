@@ -1,0 +1,11 @@
+# config.yaml
+exp_name: safe_rl_exp
+env_id: [SafetyPointGoal1-v0]
+algo: [SW-PPOLag]
+seed_list: [0, 1]
+num_pool: 1
+val_episodes: 2
+
+# Anything you’d normally pass with eg.add('<key>', <list>) goes here.
+hyperparams:
+  lagrange_cfgs:lambda_lr: [0.003, 0.0003]

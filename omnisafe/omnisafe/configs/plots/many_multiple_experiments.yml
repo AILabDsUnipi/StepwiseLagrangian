@@ -1,0 +1,7 @@
+# Each directory should contain the seed runs for one experiment.
+log_dirs:
+  - "./runs/SW-PPOLag-{SafetyPointGoal1-v0}"
+  - "./runs/SW-TRPOLag-{SafetyPointGoal1-v0}"
+legends: [SW-PPOLag, SW-TRPOLag]
+save_dir: "./runs/comparison"
+cost_limit: 25.0

@@ -1,0 +1,6 @@
+# Replace these paths with the run directories to compare.
+log_dirs:
+  - "./runs/SW-PPOLag-{SafetyPointGoal1-v0}/REPLACE_WITH_RUN"
+  - "./runs/SW-TRPOLag-{SafetyPointGoal1-v0}/REPLACE_WITH_RUN"
+legends: [SW-PPOLag, SW-TRPOLag]
+save_dir: "./runs/comparison"

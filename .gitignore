@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Training, evaluation and local outputs
+runs/
+exp-x/
+*.pt
+*.pth
+wandb/
+.idea/
