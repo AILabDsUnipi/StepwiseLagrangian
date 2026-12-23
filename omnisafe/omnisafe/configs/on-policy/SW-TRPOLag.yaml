@@ -71,7 +71,7 @@ defaults:
     # standardize cost advantage
     standardized_cost_adv: True
     # Center the target by the same rollout mean as the cost advantage.
-    standardized_cost_adv_target: False
+    standardized_cost_adv_target: True
     # penalty coefficient
     penalty_coef: 0.0
     # use cost
