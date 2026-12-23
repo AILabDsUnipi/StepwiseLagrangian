@@ -18,6 +18,8 @@ defaults:
     reward_normalize: false
     cost_normalize: false
     obs_normalize: false
+    # Add total cost in the observation before normalization.
+    add_total_cost_in_observation: False
     kl_early_stop: true
     use_max_grad_norm: false
     max_grad_norm: 40.0

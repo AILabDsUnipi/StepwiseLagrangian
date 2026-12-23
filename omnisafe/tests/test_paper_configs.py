@@ -20,7 +20,10 @@ ENVS = (
 )
 TRUST_REGION = ('SW-TRPOLag', 'TRPOLag', 'PCPO', 'CPO', 'RCPO')
 AUGMENTED = ('PPOSaute', 'PPOSimmerPID')
-ON_POLICY = (*TRUST_REGION, *AUGMENTED, 'SW-PPOLag', 'PPOLag', 'FOCOPS', 'P3O', 'CUP')
+RESPO_VARIANTS = ('RESPO', 'RESPO-soft')
+ON_POLICY = (
+    *TRUST_REGION, *AUGMENTED, *RESPO_VARIANTS, 'SW-PPOLag', 'PPOLag', 'FOCOPS', 'P3O', 'CUP',
+)
 OFF_POLICY = ('SACLag', 'DDPGLag', 'FAC')
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -51,8 +54,8 @@ def test_stepwise_settings(name, env, cost_gamma, lam_c, lr, mode):
     assert network.hidden_sizes == [64, 64]
     assert (network.activation, network.output_activation) == ('tanh', 'softplus')
     rdc = f'cost_advantage_with_advantage_based_target_w_inf_horizon_rdc_{mode}'
-    assert lag.nn_loss == 'default'
-    assert lag.surrogate_loss == f'{rdc}_corrected_normalized'
+    assert lag.nn_loss == rdc
+    assert lag.surrogate_loss == 'default'
 
 
 @pytest.mark.parametrize('env', ENVS)
@@ -66,9 +69,15 @@ def test_paper_schedule(name, env):
     assert (cfg.seed, cfg.val_seed) == (0, 2024)
     assert cfg.env_cfgs.max_episode_steps == (500 if env == 'SafetyRacecarCircle2-v0' else 1000)
     assert cfg.logger_cfgs.save_model_freq == -1
+    assert algo.gamma == 0.99
+    if name in RESPO_VARIANTS:
+        assert cfg.train_cfgs.total_steps == 9_000_000
+        assert algo.batch_size == algo.steps_per_epoch == 30_000
+        if name == 'RESPO-soft':
+            assert algo.add_total_cost_in_observation is False
+        return
     assert cfg.train_cfgs.total_steps == 10_000_000
     assert algo.steps_per_epoch == (20_000 if name in ON_POLICY else 2_000)
-    assert algo.gamma == 0.99
     assert algo.max_grad_norm == 40
     if name in ON_POLICY:
         assert algo.batch_size == (128 if name in TRUST_REGION else 64)

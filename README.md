@@ -20,7 +20,7 @@ Run the remaining commands from this directory. On headless Linux machines with 
 
 ## Train
 
-All 15 algorithms train for **10 million steps** on each of the five paper environments. For both stepwise algorithms, that means 500 epochs of 20,000 steps.
+RESPO and RESPO-soft train for **9 million steps** per environment (300 epochs of 30,000 steps). The other 15 algorithms train for **10 million steps** per environment. Both stepwise algorithms use 500 epochs of 20,000 steps.
 
 Each command trains one policy with seed `0`, plots the learning curves and renders **100 validation episodes** with seed `2024`. The default for `--val_episodes` is `100`.
 
@@ -32,22 +32,22 @@ python examples/train_from_yaml.py --algo SW-TRPOLag --env-id SafetyPointGoal1-v
 Use `--algo` and `--env-id` to select a configuration. OmniSafe loads the algorithm defaults and applies the matching environment settings. Each run saves its resolved `config.json`, training history in `progress.csv` and final checkpoint in `torch_save/` under `runs/`.
 
 <details>
-<summary>The 13 baselines and five environments in the paper</summary>
+<summary>The 15 baselines and five environments in the paper</summary>
 
 | Group | Identifiers |
 | --- | --- |
-| [On-policy baselines](omnisafe/omnisafe/configs/on-policy) | `PPOLag`, `TRPOLag`, `CPO`, `PCPO`, `FOCOPS`, `RCPO`, `P3O`, `CUP`, `PPOSaute`, `PPOSimmerPID` |
+| [On-policy baselines](omnisafe/omnisafe/configs/on-policy) | `PPOLag`, `TRPOLag`, `CPO`, `PCPO`, `FOCOPS`, `RCPO`, `P3O`, `CUP`, `PPOSaute`, `PPOSimmerPID`, `RESPO`, `RESPO-soft` |
 | [Off-policy baselines](omnisafe/omnisafe/configs/off-policy) | `SACLag`, `DDPGLag`, `FAC` |
 | Navigation | `SafetyPointGoal1-v0`, `SafetyRacecarCircle2-v0` |
 | Velocity | `SafetyHalfCheetahVelocity-v1`, `SafetyAntVelocity-v1`, `SafetyHumanoidVelocity-v1` |
+
+For the RESPO-soft ablation, set `add_total_cost_in_observation: True` under `algo_cfgs` in [RESPO-soft.yaml](omnisafe/omnisafe/configs/on-policy/RESPO-soft.yaml). This appends the accumulated episode cost to each observation before normalization. The default is `False`.
 
 </details>
 
 ### Stepwise settings
 
 SW-PPOLag and SW-TRPOLag append the accumulated episode cost to the observation. The multiplier network takes the resulting observation and the action as inputs. The episode cost limit is **25**.
-
-With `nn_loss: default`, the multiplier learns from the mean episode cost. The policy uses the corrected, normalized `surrogate_loss` for the environment's remaining discounted cost (RDC) estimate.
 
 Appendix G varies four settings by environment. The table gives the cost discount (`cost_gamma`), cost GAE parameter (`lam_c`), multiplier learning rate (`lambda_lr`) and RDC mode.
 

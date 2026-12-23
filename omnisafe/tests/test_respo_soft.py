@@ -202,7 +202,8 @@ def test_reachability_fit_learns_budget_outcomes_and_next_rollout_uses_new_weigh
     torch.testing.assert_close(next_rollout['state_risk'], fitted)
 
 
-def test_episode_spans_ppo_updates_with_original_observation_space(tmp_path):
+@pytest.mark.parametrize('add_total_cost', [False, True])
+def test_episode_spans_ppo_updates_with_optional_cost_observation(tmp_path, add_total_cost):
     assert registry.get('RESPO-soft') is RESPOSoft
     assert ALGORITHM2TYPE['RESPO-soft'] == 'on-policy'
     cfg = get_default_kwargs_yaml('RESPO-soft', 'SafetyHalfCheetahVelocity-v1', 'on-policy')
@@ -217,6 +218,7 @@ def test_episode_spans_ppo_updates_with_original_observation_space(tmp_path):
                 'steps_per_epoch': 6,
                 'batch_size': 6,
                 'update_iters': 1,
+                'add_total_cost_in_observation': add_total_cost,
             },
             'env_cfgs': {'max_episode_steps': 4},
             'logger_cfgs': {
@@ -238,14 +240,17 @@ def test_episode_spans_ppo_updates_with_original_observation_space(tmp_path):
             'raw_penalty',
             'raw_soft_penalty',
         } <= saved.keys()
-        assert (
-            agent._env.observation_space.shape[0]
-            == agent.base_env.observation_space.shape[0]
-        )
+        base_dim = agent.base_env.observation_space.shape[0]
+        assert agent._env.observation_space.shape[0] == base_dim + int(add_total_cost)
         for expected in ([0, 1, 2, 3, 0, 1], [2, 3, 0, 1, 2, 3]):
             agent._env.rollout(6, agent._actor_critic, agent._buf, agent.logger)
             data = agent._buf.get()
             torch.testing.assert_close(data['timestep'], torch.tensor(expected).float())
+            if add_total_cost:
+                torch.testing.assert_close(data['obs'][:, -1], data['total_cost'])
+                torch.testing.assert_close(
+                    data['next_obs'][:, -1], data['total_cost'] + data['cost']
+                )
             for segment, _, complete in agent._buf.paths:
                 if complete:
                     cost = data['cost'][segment]
