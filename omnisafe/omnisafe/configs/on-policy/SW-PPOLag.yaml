@@ -140,7 +140,7 @@ defaults:
     # - "cost_advantage_with_advantage_based_target_w_inf_horizon_rdc_expected"
     # - "cost_advantage_with_advantage_based_target_w_inf_horizon_rdc_pessimistic"
     # - "cost_advantage_with_advantage_based_target_w_inf_horizon_rdc_optimistic"
-    nn_loss: "default"
+    nn_loss: "cost_advantage_with_advantage_based_target_w_inf_horizon_rdc_pessimistic"
     # "default" uses the stepwise multiplier without a weighted-room term.
     # Normalized variants center the cost advantage adjusted for remaining room.
     # Corrected variants also scale the combined advantage by 1 / (1 - cost_gamma).
@@ -153,7 +153,7 @@ defaults:
     # - "cost_advantage_with_advantage_based_target_w_inf_horizon_rdc_optimistic"
     # - "cost_advantage_with_advantage_based_target_w_inf_horizon_rdc_optimistic_normalized"
     # - "cost_advantage_with_advantage_based_target_w_inf_horizon_rdc_optimistic_corrected_normalized"
-    surrogate_loss: "cost_advantage_with_advantage_based_target_w_inf_horizon_rdc_pessimistic_corrected_normalized"
+    surrogate_loss: "default"
     cost_limit: 25.0
     lambda_batch_size: 64
     lambda_lr: 0.00003
